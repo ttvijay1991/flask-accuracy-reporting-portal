@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Report Summary</h2>
+
+    <table class="table table-bordered table-striped">
+
+        <thead class="table-dark">
+
+            <tr>
+                <th>ID</th>
+                <th>Client</th>
+                <th>Report Date</th>
+                <th>Total Scenes</th>
+                <th>Accuracy</th>
+                <th>Action</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for report in reports %}
+
+            <tr>
+
+                <td>{{ report.Report_ID }}</td>
+                <td>{{ report.Client }}</td>
+                <td>{{ report.Report_Date }}</td>
+                <td>{{ report.Total_Scenes }}</td>
+                <td>{{ report.Overall_Accuracy }}%</td>
+
+                <td>
+
+                    <a href="/?report_id={{ report.Report_ID }}"
+                        class="btn btn-primary btn-sm">
+
+                        View
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

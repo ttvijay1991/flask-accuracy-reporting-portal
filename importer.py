@@ -3,11 +3,11 @@ import shutil
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-
+from report import generate_report_summary
 import pandas as pd
 
 from config import INPUT_FOLDER, BACKUP_FOLDER
-from database import get_connection
+from database import get_connection,create_summarytable
 from utils import get_client, get_report_date,clean_columns
 
 def import_files():
@@ -37,7 +37,19 @@ def import_files():
         df = pd.read_excel(file)
 
         df = clean_columns(df)
+        if "IR_Results" in df.columns and "IR_Results1" in df.columns:
+            df["Recognition_Status"] = (
+                (
+                        df["IR_Results"].fillna("").astype(str).str.strip().str.lower()
+                        ==
+                        df["IR_Results1"].fillna("").astype(str).str.strip().str.lower()
+                )
+            )#.astype(int)
+        else:
+            print("IR_Results or IR_Results1 column not found.")
+            df["Recognition_Status"] = False
         create_report_table(df)
+        create_summarytable()
 
         client = get_client(file.name)
 
@@ -80,8 +92,16 @@ def import_files():
         conn.commit()
 
         print(f"{cursor.rowcount} rows inserted.")
+        conn.close()
 
+        # shutil.move(
+        #     str(file),
+        #     str(BACKUP_FOLDER / file.name)
+        # )
+        #
+        # print("File moved to Backup.\n")
 
+        generate_report_summary(file_id)
 
 def file_exists(file_name):
     """

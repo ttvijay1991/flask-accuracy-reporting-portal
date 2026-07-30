@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">
+
+    Report Details
+
+</h2>
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+
+        Report Information
+
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <tr>
+                <th>Client</th>
+                <td>{{ summary.Client }}</td>
+            </tr>
+
+            <tr>
+                <th>Report Date</th>
+                <td>{{ summary.Report_Date }}</td>
+            </tr>
+
+            <tr>
+                <th>Total Scenes</th>
+                <td>{{ summary.Total_Scenes }}</td>
+            </tr>
+
+            <tr>
+                <th>Total Facings</th>
+                <td>{{ summary.Total_Facings }}</td>
+            </tr>
+
+            <tr>
+                <th>Total Errors</th>
+                <td>{{ summary.Total_Error }}</td>
+            </tr>
+
+            <tr>
+                <th>Overall Accuracy</th>
+                <td>
+
+                    <span class="badge bg-success">
+
+                        {{ summary.Overall_Accuracy }} %
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
