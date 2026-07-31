@@ -21,7 +21,12 @@
            class="btn btn-secondary">
             Back to Dashboard
         </a>
-
+<a href="{{ url_for('export_client_summary',client = request.args.get('client'),
+                    from_date=request.args.get('from_date'),
+                    to_date=request.args.get('to_date')) }}"
+   class="btn btn-success">
+    Export to Excel
+</a>
     </div>
 
     <div class="card shadow">
@@ -54,7 +59,12 @@
 
                         <th>Total Error</th>
 
-                        <th>Overall Accuracy</th>
+                        <th>Overall Accuracy(SKU + Detection)</th>
+
+                        <th>SKU Accuracy</th>
+
+
+
 
                         <th>Action</th>
 
@@ -102,6 +112,30 @@
 
                                 <span class="badge bg-danger">
                                     {{ "%.2f"|format(row.Overall_Accuracy) }} %
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if row.SKU_Accuracy >= 95 %}
+
+                                <span class="badge bg-success">
+                                    {{ "%.2f"|format(row.SKU_Accuracy) }} %
+                                </span>
+
+                            {% elif row.Overall_Accuracy >= 90 %}
+
+                                <span class="badge bg-warning text-dark">
+                                    {{ "%.2f"|format(row.SKU_Accuracy) }} %
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+                                    {{ "%.2f"|format(row.SKU_Accuracy) }} %
                                 </span>
 
                             {% endif %}

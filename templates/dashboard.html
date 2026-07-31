@@ -253,6 +253,7 @@
 
             Issue Summary
  <a href="{{ url_for('client_summary',
+ client = request.args.get('client'),
                     from_date=request.args.get('from_date'),
                     to_date=request.args.get('to_date')) }}"
    class="btn btn-primary btn-sm float-end">
@@ -517,7 +518,7 @@
 
                         <span class="badge bg-danger">
 
-                            {{ selected_report.Total_Issue_Scenes }}
+                            {{ selected_report.Total_self_Issue_Scenes }}
 
                         </span>
 

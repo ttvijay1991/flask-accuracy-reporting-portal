@@ -230,17 +230,17 @@ def get_report_details(report_id):
 
     return report
 
-def get_client_summary(from_date=None, to_date=None):
+def get_client_summary(client=None, from_date=None, to_date=None):
 
     conn = get_connection()
 
     query = """
     SELECT
+        
 
         f.File_ID,
         f.Client,
         f.Report_Date,
-
         r.Total_Scenes,
         r.Total_Facings,
         r.Total_Error,
@@ -256,6 +256,10 @@ def get_client_summary(from_date=None, to_date=None):
     """
 
     params = []
+
+    if client and client != "All":
+        query += " AND f.Client=?"
+        params.append(client)
 
     if from_date:
         query += " AND f.Report_Date>=?"
@@ -276,5 +280,128 @@ def get_client_summary(from_date=None, to_date=None):
     conn.close()
 
     return data
+
+
+def get_clientdashboard(client=None, from_date=None, to_date=None):
+
+    conn = get_connection()
+
+    query = """
+    SELECT
+
+        f.Client,
+
+        SUM(r.Total_Scenes) AS Total_Scenes,
+        SUM(r.Total_Facings) AS Total_Facings,
+        SUM(r.Total_Error) AS Total_Error,
+
+        SUM(r.Total_Self_Issue_Scenes) AS Total_Self_Issue_Scenes,
+        SUM(r.Total_Self_Issue_Facings) AS Total_Self_Issue_Facings,
+        SUM(r.Prod_Gone_To_Empty) AS Prod_Gone_To_Empty,
+        SUM(r.Extra_Detection) AS Extra_Detection,
+        SUM(r.SKU_Missed_Detection) AS SKU_Missed_Detection
+
+    FROM Report_Summary r
+
+    INNER JOIN Files f
+        ON r.File_ID = f.File_ID
+
+    WHERE 1=1
+    """
+
+    params = []
+
+    if client:
+        query += " AND f.Client=?"
+        params.append(client)
+
+
+    if from_date:
+        query += " AND f.Report_Date>=?"
+        params.append(from_date)
+
+    if to_date:
+        query += " AND f.Report_Date<=?"
+        params.append(to_date)
+
+    query += """
+
+    GROUP BY f.Client
+
+    ORDER BY f.Client
+
+    """
+
+    rows = conn.execute(query, params).fetchall()
+
+    conn.close()
+
+    result = []
+
+    for row in rows:
+
+        row = dict(row)
+
+        total_facings = row["Total_Facings"] or 0
+        total_error = row["Total_Error"] or 0
+
+
+        adjusted_error = (row["Total_Error"] - row["Total_Self_Issue_Facings"] - row["Extra_Detection"] - row["SKU_Missed_Detection"])
+
+        if total_facings > 0:
+
+            row["Overall_Accuracy"] = round(
+                ((total_facings - total_error) / total_facings) * 100,
+                2
+            )
+
+            row["SKU_Accuracy"] = round(
+                (1-(adjusted_error / total_facings)) * 100,
+                2
+            )
+
+
+        else:
+
+            row["Overall_Accuracy"] = 0
+            row["SKU_Accuracy"] = 0
+
+        result.append(row)
+
+    return result
+
+
+def get_client_rows(client=None, from_date=None, to_date=None):
+
+    conn = get_connection()
+
+    query = """
+        SELECT rd.*
+        FROM Report_Data rd
+        INNER JOIN Files f
+            ON rd.File_ID = f.File_ID
+        WHERE 1=1
+    """
+    print(client,from_date,to_date)
+    params = []
+
+    if client and client != "All":
+        query += " AND f.Client=?"
+        params.append(client)
+
+    if from_date:
+        query += " AND f.Report_Date>=?"
+        params.append(from_date)
+
+    if to_date:
+        query += " AND f.Report_Date<=?"
+        params.append(to_date)
+
+    rows = conn.execute(query, params).fetchall()
+
+    conn.close()
+
+    return [dict(row) for row in rows]
+
 if __name__ == "__main__":
     create_tables()

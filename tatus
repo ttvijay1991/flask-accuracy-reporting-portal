@@ -1,0 +1,30 @@
+[33mcommit 13d0ada7cbacd1631d98eea26e3cb3a8c7358a65[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Merge: 45fbf9a 63e2405
+Author: ttvijay1991 <ttvijay@gmail.com>
+Date:   Thu Jul 30 17:38:51 2026 +0530
+
+    Merge branch 'main' of https://github.com/ttvijay1991/flask-accuracy-reporting-portal
+
+[33mcommit 45fbf9aba6359ce8d464acdc5f2bee712aef5fa7[m
+Author: unknown <vijay.t@visiongroupretail.com>
+Date:   Thu Jul 30 17:26:15 2026 +0530
+
+    Intial commit
+
+[33mcommit 63e2405f1bfde03a268244706fff5dcf8f29b373[m
+Author: ttvijay1991 <ttvijay1991@gmail.com>
+Date:   Thu Jul 30 17:21:50 2026 +0530
+
+    Initial commit
+
+[33mcommit bc6e13ded22b215350173515fa76a06939cb030e[m
+Author: unknown <vijay.t@visiongroupretail.com>
+Date:   Thu Jul 30 11:11:59 2026 +0530
+
+    30-07-2026
+
+[33mcommit bb9a03e693241236b0c849899f98b17062a569a0[m
+Author: unknown <vijay.t@visiongroupretail.com>
+Date:   Wed Jul 29 10:43:33 2026 +0530
+
+    importall

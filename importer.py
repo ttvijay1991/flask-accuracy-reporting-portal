@@ -24,6 +24,7 @@ def import_files():
 
     # Process one file at a time
     for file in excel_files:
+
         print("=" * 60)
         print(f"Processing : {file.name}")
         print("=" * 60)
@@ -33,6 +34,8 @@ def import_files():
             continue
 
         print("New file found. Continue importing...\n")
+
+        create_summarytable()
 
         df = pd.read_excel(file)
 
@@ -48,11 +51,10 @@ def import_files():
         else:
             print("IR_Results or IR_Results1 column not found.")
             df["Recognition_Status"] = False
-        create_report_table(df)
-        create_summarytable()
+
 
         client = get_client(file.name)
-
+        create_report_table(df)
         report_date = get_report_date(file.name)
 
         total_rows = len(df)
@@ -94,12 +96,12 @@ def import_files():
         print(f"{cursor.rowcount} rows inserted.")
         conn.close()
 
-        # shutil.move(
-        #     str(file),
-        #     str(BACKUP_FOLDER / file.name)
-        # )
-        #
-        # print("File moved to Backup.\n")
+        shutil.move(
+            str(file),
+            str(BACKUP_FOLDER / file.name)
+        )
+
+        print("File moved to Backup.\n")
 
         generate_report_summary(file_id)
 
@@ -193,11 +195,23 @@ def create_report_table(df):
         db_column = column
 
         # Reserved column names
-        # if db_column.upper() == "ID":
-        #     db_column = "Scene_ID"
+        if db_column.upper() == "Group_Id1":
+            db_column = "Group_Id_After"
 
-        # elif db_column.upper() == "FILE_ID":
-        #     db_column = "Excel_File_ID"
+        elif db_column.upper() == "Block_ID1":
+            db_column = "Block_ID_After"
+
+        elif db_column.upper() == "Shelf1":
+            db_column = "Shelf_After"
+
+        elif db_column.upper() == "Column1":
+            db_column = "Column_After"
+
+        elif db_column.upper() == "BStack1":
+            db_column = "Stack_After"
+
+        elif db_column.upper() == "IR_Results1":
+            db_column = "IR_Results_After"
 
         sqlite_type = get_sqlite_type(df[column].dtype)
 
