@@ -5,8 +5,7 @@ import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import (Font,PatternFill, Border,Side,Alignment)
 
-from database import get_connection
-
+from database import get_connection, get_client_rows, get_clientdashboard
 
 header_fill = PatternFill(fill_type="solid", fgColor="1F4E78")
 header_font = Font(bold=True, color="000000")
@@ -164,6 +163,9 @@ def export_report_excel(report_id):
         cell.font = header_font
         cell.alignment = center
         cell.border = border
+    for cell in ["A2","C2"] :
+         ws[cell].border = border
+
 
 
 
@@ -182,6 +184,65 @@ def export_report_excel(report_id):
     output = BytesIO()
 
     wb.save(output)
+
+    output.seek(0)
+
+    return output
+
+def export_client_summary_excel(client=None, from_date=None, to_date=None):
+
+    summary = get_clientdashboard(client, from_date, to_date)
+
+    output = BytesIO()
+
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+
+        # Summary Sheet
+        summary_df = pd.DataFrame(summary)
+
+        if summary_df.empty:
+
+            summary_df = pd.DataFrame(columns=[
+                "Client",
+                "Total_Scenes",
+                "Total_Facings",
+                "Total_Error",
+                "Overall_Accuracy",
+                "SKU_Accuracy",
+                "Total_Self_Issue_Scenes",
+                "Total_Self_Issue_Facings",
+                "Prod_Gone_To_Empty",
+                "Extra_Detection",
+                "SKU_Missed_Detection"
+            ])
+
+        summary_df.to_excel(
+            writer,
+            sheet_name="Summary",
+            index=False
+        )
+
+        # Client Sheets
+        for item in summary:
+
+            client_name = item["Client"]
+
+            rows = get_client_rows(
+                client_name,
+                from_date,
+                to_date
+            )
+
+            df = pd.DataFrame(rows)
+
+            if df.empty:
+                continue
+
+            df.to_excel(
+                writer,
+                sheet_name=client_name[:31],
+                index=False
+            )
 
     output.seek(0)
 

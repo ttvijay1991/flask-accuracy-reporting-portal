@@ -4,7 +4,7 @@ from io import BytesIO
 import pandas as pd
 from database import create_tables, get_connection, get_clients, get_dashboard, get_recent_reports, get_report_details, \
     get_client_summary, get_clientdashboard, get_client_rows
-from export import export_report_excel
+from export import export_report_excel, export_client_summary_excel
 from importer import import_files
 from flask import render_template, request, Flask, send_file
 
@@ -134,84 +134,102 @@ def client_summary():
 #         summary=summary
 #     )
 
+# @app.route("/export-client-summary")
+# def export_client_summary():
+
+    # # Get filters from URL
+    # client = request.args.get("client")
+    # from_date = request.args.get("from_date")
+    # to_date = request.args.get("to_date")
+    #
+    # # Get summary data
+    # summary = get_clientdashboard(client, from_date, to_date)
+    #
+    # output = BytesIO()
+    #
+    # with pd.ExcelWriter(output, engine="openpyxl") as writer:
+    #
+    #     # -----------------------------
+    #     # Summary Sheet
+    #     # -----------------------------
+    #     summary_df = pd.DataFrame(summary)
+    #
+    #     if summary_df.empty:
+    #         summary_df = pd.DataFrame(
+    #             columns=[
+    #                 "Client",
+    #                 "Total_Scenes",
+    #                 "Total_Facings",
+    #                 "Total_Error",
+    #                 "Overall_Accuracy",
+    #                 "SKU_Accuracy",
+    #                 "Total_Self_Issue_Scenes",
+    #                 "Total_Self_Issue_Facings",
+    #                 "Prod_Gone_To_Empty",
+    #                 "Extra_Detection",
+    #                 "SKU_Missed_Detection"
+    #             ]
+    #         )
+    #
+    #     summary_df.to_excel(
+    #         writer,
+    #         sheet_name="Summary",
+    #         index=False
+    #     )
+    #
+    #     # -----------------------------
+    #     # Client Wise Sheets
+    #     # -----------------------------
+    #     for item in summary:
+    #
+    #         client_name = item["Client"]
+    #
+    #         rows = get_client_rows(
+    #             client_name,
+    #             from_date,
+    #             to_date
+    #         )
+    #
+    #         df = pd.DataFrame(rows)
+    #
+    #         if df.empty:
+    #             continue
+    #
+    #         sheet_name = client_name[:31]
+    #
+    #         df.to_excel(
+    #             writer,
+    #             sheet_name=sheet_name,
+    #             index=False
+    #         )
+    #
+    # output.seek(0)
+    #
+    # return send_file(
+    #     output,
+    #     download_name="Client_Summary.xlsx",
+    #     as_attachment=True,
+    #     mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    # )
+
 @app.route("/export-client-summary")
 def export_client_summary():
-
-    # Get filters from URL
     client = request.args.get("client")
     from_date = request.args.get("from_date")
     to_date = request.args.get("to_date")
 
-    # Get summary data
-    summary = get_clientdashboard(client, from_date, to_date)
-
-    output = BytesIO()
-
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-
-        # -----------------------------
-        # Summary Sheet
-        # -----------------------------
-        summary_df = pd.DataFrame(summary)
-
-        if summary_df.empty:
-            summary_df = pd.DataFrame(
-                columns=[
-                    "Client",
-                    "Total_Scenes",
-                    "Total_Facings",
-                    "Total_Error",
-                    "Overall_Accuracy",
-                    "SKU_Accuracy",
-                    "Total_Self_Issue_Scenes",
-                    "Total_Self_Issue_Facings",
-                    "Prod_Gone_To_Empty",
-                    "Extra_Detection",
-                    "SKU_Missed_Detection"
-                ]
-            )
-
-        summary_df.to_excel(
-            writer,
-            sheet_name="Summary",
-            index=False
-        )
-
-        # -----------------------------
-        # Client Wise Sheets
-        # -----------------------------
-        for item in summary:
-
-            client_name = item["Client"]
-
-            rows = get_client_rows(
-                client_name,
-                from_date,
-                to_date
-            )
-
-            df = pd.DataFrame(rows)
-
-            if df.empty:
-                continue
-
-            sheet_name = client_name[:31]
-
-            df.to_excel(
-                writer,
-                sheet_name=sheet_name,
-                index=False
-            )
-
-    output.seek(0)
-
-    return send_file(
-        output,
-        download_name="Client_Summary.xlsx",
-        as_attachment=True,
-        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    excel_file = export_client_summary_excel(
+         client,
+        from_date,
+        to_date
     )
 
+    return send_file(
+        excel_file,
+        as_attachment=True,
+        download_name="Client_Summary.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
 
 
 if __name__ == "__main__":
